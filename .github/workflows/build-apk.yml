@@ -1,3 +1,4 @@
+
 name: Build Yooztaz 9.3 APK
 
 on:
@@ -26,20 +27,32 @@ jobs:
           gradle-version: '8.9'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
-      - name: Install SDK
+      - name: Install Android SDK packages
         run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Verify project archive
+        run: |
+          test -f yooztaz-android-project.zip
+          unzip -t yooztaz-android-project.zip
 
       - name: Extract project
         run: unzip -q yooztaz-android-project.zip
+
+      - name: Verify Gradle project
+        run: |
+          test -f yooztaz-android/settings.gradle || test -f yooztaz-android/settings.gradle.kts
+          test -f yooztaz-android/app/build.gradle || test -f yooztaz-android/app/build.gradle.kts
 
       - name: Build APK
         run: gradle --no-daemon -p yooztaz-android assembleDebug
 
       - name: Upload APK
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v4
         with:
           name: yooztaz-9.3-apk
           path: yooztaz-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
           
